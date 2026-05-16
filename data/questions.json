@@ -1,0 +1,415 @@
+[
+  {
+    "question": "HashMap 的底层实现原理是什么？",
+    "answer_points": "数组+链表+红黑树，JDK8 后链表长度>=8 且数组长度>=64 转红黑树，put 时 hash 冲突用链地址法，扩容时 rehash",
+    "tags": "Java,集合",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "TCP 三次握手的过程是什么？为什么不是两次？",
+    "answer_points": "SYN -> SYN+ACK -> ACK，防止历史重复连接的初始化，两次握手无法确认客户端的接收能力",
+    "tags": "网络,TCP",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "MySQL 中索引失效的常见场景有哪些？",
+    "answer_points": "对索引列使用函数、隐式类型转换、OR 条件未全部命中索引、LIKE 左模糊、联合索引未遵循最左前缀",
+    "tags": "数据库,MySQL",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "Redis 的持久化方式有哪些？各有什么优缺点？",
+    "answer_points": "RDB 快照（恢复快但可能丢数据）和 AOF 日志（数据安全但文件大、恢复慢），生产环境通常两者结合",
+    "tags": "Redis,缓存",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "JVM 垃圾回收中，CMS 和 G1 的主要区别是什么？",
+    "answer_points": "CMS 标记-清除、低停顿但有碎片；G1 分Region、可预测停顿、标记-整理，适合大堆",
+    "tags": "JVM,GC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "Spring Bean 的生命周期是怎样的？",
+    "answer_points": "实例化 -> 属性注入 -> BeanNameAware -> BeanFactoryAware -> ApplicationContextAware -> BeanPostProcessor前置 -> @PostConstruct -> init-method -> BeanPostProcessor后置 -> @PreDestroy -> destroy-method",
+    "tags": "Spring,IOC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "什么是 CAP 理论？举例说明。",
+    "answer_points": "一致性C、可用性A、分区容错P 三者最多满足两个，如 ZooKeeper 选CP、Eureka 选AP",
+    "tags": "分布式",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "volatile 关键字的作用是什么？能保证原子性吗？",
+    "answer_points": "保证可见性和有序性（禁止指令重排），不能保证原子性，需配合 synchronized 或 Atomic 类",
+    "tags": "Java,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "synchronized 和 ReentrantLock 有什么区别？",
+    "answer_points": "synchronized 自动释放、JVM 层面；ReentrantLock 手动 lock/unlock、支持公平锁、可中断、条件变量",
+    "tags": "Java,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "数据库事务的隔离级别有哪些？MySQL 默认是哪个？",
+    "answer_points": "读未提交、读已提交、可重复读、串行化，MySQL InnoDB 默认可重复读（通过 MVCC + Next-Key Lock 实现）",
+    "tags": "数据库,事务",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "ArrayList 和 LinkedList 的区别及适用场景？",
+    "answer_points": "ArrayList 底层数组、随机访问快O(1)；LinkedList 双向链表、插入删除快O(1)但查询慢O(n)。频繁随机访问用 ArrayList，频繁增删用 LinkedList",
+    "tags": "Java,集合",
+    "difficulty": "easy",
+    "source": "自录"
+  },
+  {
+    "question": "Spring AOP 的实现原理是什么？",
+    "answer_points": "基于动态代理，接口用 JDK Proxy，类用 CGLIB 字节码增强，在目标方法前后织入切面逻辑",
+    "tags": "Spring,AOP",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "HTTP 和 HTTPS 的区别是什么？",
+    "answer_points": "HTTPS = HTTP + TLS/SSL，端口 443 vs 80，需要 CA 证书，数据加密传输防窃听和篡改",
+    "tags": "网络,HTTP",
+    "difficulty": "easy",
+    "source": "自录"
+  },
+  {
+    "question": "Redis 缓存穿透、击穿、雪崩分别是什么？怎么解决？",
+    "answer_points": "穿透查不存在的数据->布隆过滤器/空值缓存；击穿热点key过期->互斥锁/永不过期；雪崩大量key同时过期->随机过期时间/多级缓存",
+    "tags": "Redis,缓存",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "进程和线程的区别是什么？",
+    "answer_points": "进程是资源分配的基本单位，线程是CPU调度的基本单位；进程间隔离，线程共享进程资源；线程切换开销小于进程",
+    "tags": "操作系统",
+    "difficulty": "easy",
+    "source": "自录"
+  },
+  {
+    "question": "什么是死锁？如何避免死锁？",
+    "answer_points": "四个必要条件：互斥、持有等待、不可剥夺、循环等待；破坏任一条件即可避免，如按序加锁、超时放弃",
+    "tags": "操作系统,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "SpringBoot 自动装配的原理是什么？",
+    "answer_points": "@EnableAutoConfiguration -> AutoConfigurationImportSelector -> 读取 META-INF/spring.factories 中的自动配置类 -> 按条件 @ConditionalOnXxx 加载 Bean",
+    "tags": "SpringBoot",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "B+ 树和 B 树的区别？为什么 MySQL 用 B+ 树？",
+    "answer_points": "B+树非叶节点只存键、叶节点链表连接，B树每个节点存键+数据；B+树范围查询更高效、I/O次数更少、更适合磁盘存储",
+    "tags": "数据库,数据结构",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "什么是 MVCC？它的实现原理是什么？",
+    "answer_points": "多版本并发控制，通过 Undo Log 保存旧版本，Read View 判断可见性，实现读写不阻塞",
+    "tags": "数据库,MySQL",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "Docker 和虚拟机的区别是什么？",
+    "answer_points": "Docker 容器共享宿主 OS 内核、轻量秒级启动；VM 有完整 OS、资源占用大。Docker 隔离性弱于 VM",
+    "tags": "容器,DevOps",
+    "difficulty": "easy",
+    "source": "自录"
+  },
+  {
+    "question": "平时怎么使用AI",
+    "answer_points": "辅助代码生成（如Copilot、ChatGPT）、调试解释错误、重构代码、撰写测试用例、生成文档、学习新技术时快速获取示例",
+    "tags": "AI,开发工具",
+    "difficulty": "easy",
+    "source": "自录"
+  },
+  {
+    "question": "java中线程池有用过吗？主要是解决什么问题？",
+    "answer_points": "用过ThreadPoolExecutor。解决：1. 避免频繁创建/销毁线程的开销；2. 控制并发线程数量，防止资源耗尽；3. 统一管理任务队列和拒绝策略",
+    "tags": "Java,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "Java中实现线程同步都有哪些方法",
+    "answer_points": "synchronized（方法和代码块）、ReentrantLock（显式锁）、volatile（保证可见性）、原子类（Atomic*）、CountDownLatch/CyclicBarrier/Semaphore、ThreadLocal（不直接同步但隔离）",
+    "tags": "Java,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "悲观锁和乐观锁是在什么场景下使用的？",
+    "answer_points": "悲观锁：写多读少、冲突概率高（如银行扣款），使用synchronized或数据库行锁。乐观锁：读多写少、冲突概率低（如库存扣减），使用版本号或CAS（AtomicInteger）",
+    "tags": "Java,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "看过源代码吗？",
+    "answer_points": "看过JDK常用类源码（如HashMap、ArrayList、ThreadPoolExecutor）、Spring核心容器、MyBatis等。能够理解底层数据结构、扩容机制、设计模式应用",
+    "tags": "Java,源码",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "项目里有用过什么设计模式吗？",
+    "answer_points": "单例（Spring Bean）、工厂（BeanFactory）、代理（AOP）、模板方法（JdbcTemplate）、策略（支付方式选择）、适配器（Spring MVC HandlerAdapter）、观察者（事件监听）",
+    "tags": "设计模式",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "责任链了解吗？",
+    "answer_points": "行为型模式，将请求沿处理链传递，直到被处理。应用：Servlet Filter、Spring Security过滤器链、Netty Pipeline、日志框架（logback的Appender链）",
+    "tags": "设计模式",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "ConcurrentHashMap比HashMap的优化",
+    "answer_points": "1. 线程安全：JDK7分段锁，JDK8 CAS+synchronized(头节点)；2. 高并发下性能好；3. 不允许null键值；4. 扩容时多线程协助迁移；5. size()使用累加器而非全局锁",
+    "tags": "Java,集合,并发",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "分布式id",
+    "answer_points": "常见方案：雪花算法（Snowflake）、数据库号段模式、Redis自增、UUID（性能差无序）、美团Leaf、百度UidGenerator。要求全局唯一、趋势递增、高可用",
+    "tags": "分布式",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "之前有了解过JVM相关的内容吗",
+    "answer_points": "了解：内存区域（堆、栈、方法区等）、类加载机制（双亲委派）、垃圾回收（分代收集、GC算法）、常见垃圾回收器（G1、CMS、ZGC）、JMM及volatile语义、性能调优工具（jstat、jmap、jstack等）",
+    "tags": "JVM",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "了解哪些垃圾回收器，以及垃圾回收算法？",
+    "answer_points": "算法：标记-清除（CMS）、标记-复制（新生代）、标记-整理（老年代）。回收器：Serial/Parallel Scavenge（新生代）、ParNew、CMS（老年代，并发）、G1（分代+分区）、ZGC/Shenandoah（低延迟，大堆）",
+    "tags": "JVM,GC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "什么情况下会发生Full GC？",
+    "answer_points": "System.gc()触发、老年代空间不足、方法区/元空间不足、CMS promotion failed或concurrent mode failure、分配大对象直接进入老年代且空间不足、Minor GC晋升的平均大小大于老年代剩余空间",
+    "tags": "JVM,GC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "频繁发生Full GC该怎么排查？",
+    "answer_points": "1. jstat查看GC频率和时间；2. jmap导出堆dump；3. MAT或VisualVM分析大对象和引用链；4. 检查代码中是否存在内存泄漏（如ThreadLocal未remove、静态集合累积）；5. 调整JVM参数（增大年轻代、调优CMS阈值）",
+    "tags": "JVM,性能调优",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "怎么定位到代码？",
+    "answer_points": "结合jstack查看线程栈；通过堆dump分析对象分配路径；使用-XX:+PrintGCDetails -XX:+PrintGCTimeStamps输出GC日志，定位导致Full GC的对象类型；在监控平台（如Arthas）动态跟踪",
+    "tags": "JVM,工具",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "jvm运行时内存数据",
+    "answer_points": "线程私有：程序计数器、虚拟机栈（栈帧）、本地方法栈。线程共享：堆（对象实例）、方法区（类信息、常量、静态变量）。JDK8后方法区改为元空间（本地内存）",
+    "tags": "JVM",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "jvm垃圾回收判定，附带回收算法、垃圾回收器",
+    "answer_points": "判定：可达性分析（GC Roots），引用类型（强软弱虚）。算法：标记-清除、复制、标记-整理。回收器：Serial/ParNew/Parallel Scavenge（年轻代复制），CMS/Parallel Old/G1（老年代），G1混合",
+    "tags": "JVM,GC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "常见oom、栈溢出场景",
+    "answer_points": "OOM：堆内存（对象过多/泄漏）、方法区（类过多）、直接内存（NIO）、栈溢出（递归无限、线程栈帧过多）。栈溢出报StackOverflowError，OOM报OutOfMemoryError",
+    "tags": "JVM",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "Jvm垃圾回收",
+    "answer_points": "自动管理内存，回收不再使用的对象。分代收集：年轻代（Eden、Survivor0/1）用复制算法，老年代用标记-整理或标记-清除。可通过GC日志分析，调优减少STW时间",
+    "tags": "JVM,GC",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "jvm调参",
+    "answer_points": "常用参数：-Xms/-Xmx（堆大小）、-Xmn（年轻代）、-XX:SurvivorRatio、-XX:MetaspaceSize、-XX:+UseG1GC、-XX:MaxGCPauseMillis、-XX:ParallelGCThreads、-XX:+HeapDumpOnOutOfMemoryError",
+    "tags": "JVM,调优",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "怎么看一个SQL的执行计划？",
+    "answer_points": "使用EXPLAIN命令（如EXPLAIN SELECT...）。关键列：type（all/index/range/ref/eq_ref/const）、possible_keys、key、rows、Extra（Using index/Using filesort/Using temporary）",
+    "tags": "MySQL,性能优化",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "深分页慢查询问题？",
+    "answer_points": "limit offset过大导致扫描大量行。优化方式：1. 记录上一页最大id，使用where id > last_id limit N；2. 子查询关联索引（先查id再join）；3. 延迟关联；4. 禁止大offset，使用翻页方案",
+    "tags": "MySQL,性能优化",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "mysql的InnoDB引擎数据结构是什么样？",
+    "answer_points": "B+树作为索引结构，叶子节点存储数据行（聚簇索引）或主键值（二级索引）。数据页默认16KB，叶节点间有双向链表。支持自适应哈希索引、全文索引（5.6+）",
+    "tags": "MySQL,InnoDB",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "mysql 怎么解决幻读问题？",
+    "answer_points": "使用Next-Key Lock（行锁+间隙锁）。RR隔离级别下，对于范围查询，InnoDB会锁定查询区间内的gap，阻止其他事务插入新行。Serializable隔离级别也可解决但并发差",
+    "tags": "MySQL,事务",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "mysql事务",
+    "answer_points": "ACID特性：原子性（undo log）、一致性、隔离性（锁+MVCC）、持久性（redo log）。隔离级别：读未提交、读已提交（RC）、可重复读（RR，默认）、串行化",
+    "tags": "MySQL",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "sql慢查询",
+    "answer_points": "开启慢查询日志（slow_query_log），设置long_query_time。通过explain分析，优化方式：加索引、避免函数/隐式转换、重构分页、减少join或子查询、使用覆盖索引",
+    "tags": "MySQL,性能优化",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "redolog和binlog",
+    "answer_points": "redo log：InnoDB层，物理日志，记录数据页修改，用于崩溃恢复（保证持久性）。binlog：Server层，逻辑日志，用于主从复制和PITR。写入时机：redo在事务执行中持续写，binlog在事务提交时写",
+    "tags": "MySQL",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "redolog和binlog怎么提交",
+    "answer_points": "两阶段提交：1. prepare阶段：写redo log并标记prepare；2. 写binlog；3. commit阶段：写redo log为commit。保证两份日志一致性，崩溃恢复时依据binlog和redo状态决定事务是否提交",
+    "tags": "MySQL",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "mvcc 锁",
+    "answer_points": "MVCC（多版本并发控制）通过隐藏列（事务ID、回滚指针）和undo log生成读视图（ReadView），实现非锁定一致性读（RC和RR级别）。锁包括行锁（记录锁、间隙锁、next-key锁）、表锁、意向锁、元数据锁",
+    "tags": "MySQL,并发",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "mysql索引为什么用b+树",
+    "answer_points": "B+树矮胖，磁盘I/O次数少；叶子节点有序且双向链表支持范围查询；非叶子节点只存索引，扇区高；每个页16KB，一个节点可存约1000个索引，3层支持十亿级数据",
+    "tags": "MySQL,索引",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "为什么不用hash表",
+    "answer_points": "哈希表不支持范围查询（只能用等值查询）；哈希冲突时性能下降；无法排序；无法利用索引前缀；只适用于Memory引擎的等值场景。B+树支持有序遍历和比较查询",
+    "tags": "MySQL,索引",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "为什么一页是16KB",
+    "answer_points": "磁盘扇区512字节，操作系统页4KB，InnoDB设计16KB（与磁盘I/O、存储效率、缓存命中率等权衡）。过大浪费缓存，过小导致更多I/O。16KB可容纳多个行，且B+树节点大小为其倍数",
+    "tags": "MySQL,InnoDB",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "用redis主要是解决什么问题？",
+    "answer_points": "高性能缓存（降低DB压力）、分布式锁（setnx+redlock）、计数器（点赞、访问量）、排行榜（zset）、消息队列（stream或list）、会话共享（session）、限流（滑动窗口）",
+    "tags": "Redis",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "redission看门狗",
+    "answer_points": "用于分布式锁自动续期。锁默认30s过期，watchdog每隔10s检查并重置过期时间，防止业务未完成锁自动释放。可通过leaseTime参数禁用。watchdog基于netty定时任务",
+    "tags": "Redis,分布式锁",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "怎么保证缓存数据和DB里的数据的一致性？",
+    "answer_points": "常见方案：更新数据库后删除缓存（Cache Aside）；先删缓存后更新DB（可能脏读，延迟双删）；订阅binlog异步消费（canal）；设置缓存过期时间兜底；最终一致场景可使用读写锁或队列",
+    "tags": "Redis,一致性",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "redis持久化方式、不同持久化方式优点，适用场景",
+    "answer_points": "RDB：内存快照，优点恢复快、文件紧凑；缺点可能丢失最近数据。AOF：追加写命令，优点数据安全（每秒同步），缺点文件大恢复慢。混合持久化（4.0+）：结合两者。适用：RDB用于备份/灾难恢复，AOF用于数据可靠性高场景",
+    "tags": "Redis",
+    "difficulty": "medium",
+    "source": "自录"
+  },
+  {
+    "question": "redis主从复制原理",
+    "answer_points": "全量复制：从发送psync，主生成RDB并发送，从加载。增量复制：主维护repl_backlog，从发送offset，主发送增量命令。复制偏移量、运行ID保证一致性。异步复制，主不等待从确认",
+    "tags": "Redis,主从复制",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "redis主从延迟问题解决",
+    "answer_points": "尽量避免写后立刻在从库读；使用redis cluster或哨兵自动故障转移；调整网络；从库只做备份或非敏感读；设置min-slaves-to-write参数；使用wait命令（会阻塞性能差）",
+    "tags": "Redis,主从复制",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "Redis io多路复用",
+    "answer_points": "单线程使用epoll（Linux）同时监听多个socket，高效处理并发。模型：select/poll/epoll。Redis将客户端命令排队，顺序执行，避免竞态。无传统多线程切换开销",
+    "tags": "Redis",
+    "difficulty": "hard",
+    "source": "自录"
+  },
+  {
+    "question": "TCP为什么需要四次挥手",
+    "answer_points": "因为TCP是全双工，双方独立关闭。客户端发FIN表示不再发送数据，服务器回复ACK，但服务器可能还有数据要发，待服务器发完后再发FIN，客户端回复ACK。四次保证双方数据传输完成",
+    "tags": "网络,TCP",
+    "difficulty": "medium",
+    "source": "自录"
+  }
+]

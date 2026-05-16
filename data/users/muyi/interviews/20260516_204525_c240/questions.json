@@ -1,0 +1,6 @@
+[
+  {
+    "question": "mysql事务",
+    "answer_points": "ACID特性：原子性（undo log）、一致性、隔离性（锁+MVCC）、持久性（redo log）。隔离级别：读未提交、读已提交（RC）、可重复读（RR，默认）、串行化"
+  }
+]
