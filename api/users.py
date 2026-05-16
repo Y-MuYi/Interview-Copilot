@@ -32,7 +32,6 @@ def api_create_user(body: CreateBody):
         return {"error": f"用户 {uid} 已存在"}
 
     user_dir.mkdir(parents=True, exist_ok=True)
-    (user_dir / "reports").mkdir(exist_ok=True)
     config = {"user_id": uid, "created_at": datetime.now().isoformat()}
     (user_dir / "config.json").write_text(
         json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"

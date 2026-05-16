@@ -312,8 +312,10 @@ def _resume_question():
         return
 
     history = ConversationHistory()
+    questions_list = []
     for i, (skill, question, reference) in enumerate(all_questions, 1):
-        history.add_question(question)
+        history.add_question(question, reference)
+        questions_list.append({"question": question, "answer_points": reference, "skill": skill})
 
         print(f"\n{'=' * 50}")
         print(f"第 {i}/{len(all_questions)} 题 [{skill}]：{question}")
@@ -332,7 +334,13 @@ def _resume_question():
     report = generate_report(history)
     print(report)
 
-    sid = history.save_to_db(user_id, "resume_scenario")
+    from src.user.manager import save_interview
+    records = [
+        {"question": r.question, "answer_points": r.answer_points,
+         "answer": r.answer, "score": r.score, "feedback": r.feedback}
+        for r in history.records
+    ]
+    sid = save_interview(user_id, "resume_scenario", questions_list, records, report)
     print(f"\n本次练习已保存（session #{sid}）")
 
 

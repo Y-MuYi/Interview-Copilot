@@ -42,7 +42,6 @@ def get_or_create_user_id() -> str | None:
 
     user_dir = USERS_DIR / uid
     user_dir.mkdir(parents=True, exist_ok=True)
-    (user_dir / "reports").mkdir(exist_ok=True)
 
     config = {"user_id": uid, "created_at": datetime.now().isoformat()}
     (user_dir / "config.json").write_text(
@@ -55,6 +54,7 @@ def _ensure_user_dir(user_id: str) -> Path:
     user_dir = USERS_DIR / user_id
     user_dir.mkdir(parents=True, exist_ok=True)
     (user_dir / "resumes").mkdir(exist_ok=True)
+    (user_dir / "interviews").mkdir(exist_ok=True)
     return user_dir
 
 
@@ -144,3 +144,75 @@ def load_analyze_report(user_id: str, resume_id: str) -> str | None:
     if not path.exists():
         return None
     return path.read_text(encoding="utf-8")
+
+
+# --- 面试记录 ---
+
+
+def save_interview(user_id: str, session_type: str, questions: list[dict],
+                   records: list[dict], report: str = "") -> str:
+    """保存面试会话到 JSON 文件，返回 session_id。"""
+    _ensure_user_dir(user_id)
+    session_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
+    session_dir = USERS_DIR / user_id / "interviews" / session_id
+    session_dir.mkdir(parents=True, exist_ok=True)
+
+    scored = [r for r in records if r.get("score") is not None]
+    total_score = round(sum(r["score"] for r in scored) / len(scored), 1) if scored else None
+
+    meta = {
+        "session_id": session_id,
+        "session_type": session_type,
+        "started_at": datetime.now().isoformat(),
+        "total_questions": len(questions),
+        "total_score": total_score,
+    }
+    (session_dir / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    (session_dir / "questions.json").write_text(
+        json.dumps(questions, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    (session_dir / "records.json").write_text(
+        json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    if report:
+        (session_dir / "report.md").write_text(report, encoding="utf-8")
+
+    return session_id
+
+
+def list_interviews(user_id: str) -> list[dict]:
+    """列出用户所有面试会话的元信息。"""
+    interviews_dir = USERS_DIR / user_id / "interviews"
+    if not interviews_dir.exists():
+        return []
+    result = []
+    for d in sorted(interviews_dir.iterdir(), reverse=True):
+        meta_path = d / "meta.json"
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            result.append(meta)
+    return result
+
+
+def load_interview(user_id: str, session_id: str) -> dict | None:
+    """加载指定面试会话的完整数据。"""
+    session_dir = USERS_DIR / user_id / "interviews" / session_id
+    if not session_dir.exists():
+        return None
+
+    data = {}
+    for fname in ("meta.json", "questions.json", "records.json"):
+        path = session_dir / fname
+        if path.exists():
+            data[fname.replace(".json", "")] = json.loads(path.read_text(encoding="utf-8"))
+
+    report_path = session_dir / "report.md"
+    if report_path.exists():
+        data["report"] = report_path.read_text(encoding="utf-8")
+
+    return data

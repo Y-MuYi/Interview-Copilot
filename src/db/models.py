@@ -1,44 +1,4 @@
-"""数据库 ORM 模型。"""
-
-from datetime import datetime
-
-from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey
-from sqlalchemy.orm import relationship, declarative_base
-
-Base = declarative_base()
-
-
-class InterviewSession(Base):
-    """面试会话。"""
-
-    __tablename__ = "interview_sessions"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(String(100), nullable=False, index=True)
-    session_type = Column(String(50), nullable=False)  # interview / resume_scenario
-    started_at = Column(DateTime, default=datetime.now)
-    finished_at = Column(DateTime, nullable=True)
-    total_score = Column(Float, nullable=True)
-    report = Column(Text, nullable=True)
-
-    records = relationship("InterviewRecord", back_populates="session", order_by="InterviewRecord.sort_order")
-
-
-class InterviewRecord(Base):
-    """作答记录。"""
-
-    __tablename__ = "interview_records"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    session_id = Column(Integer, ForeignKey("interview_sessions.id"), nullable=False, index=True)
-    question = Column(Text, nullable=False)
-    answer = Column(Text, nullable=True)
-    score = Column(Float, nullable=True)
-    feedback = Column(Text, nullable=True)
-    sort_order = Column(Integer, nullable=False)
-
-    session = relationship("InterviewSession", back_populates="records")
-
+"""常量与状态映射。"""
 
 # --- 状态流转顺序 ---
 DELIVERY_STATUSES = [
@@ -64,17 +24,3 @@ STATUS_NORMALIZE = {
 def normalize_status(status: str) -> str:
     """将旧状态值映射到标准状态值。"""
     return STATUS_NORMALIZE.get(status, status)
-
-
-class DeliveryRecord(Base):
-    """投递记录。"""
-
-    __tablename__ = "delivery_records"
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    company_name = Column(String(200), nullable=False)
-    status = Column(String(50), nullable=False, default="未投递")
-    job_url = Column(String(500), nullable=True)
-    apply_date = Column(String(10), nullable=False)  # YYYY-MM-DD
-    created_at = Column(DateTime, default=datetime.now)
-    updated_at = Column(DateTime, nullable=True)

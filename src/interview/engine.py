@@ -139,5 +139,11 @@ def run_interview(num_questions: int = 5, role: str = "", difficulty: str = "med
     print(report)
 
     if user_id:
-        sid = history.save_to_db(user_id, "interview")
+        from src.user.manager import save_interview
+        records = [
+            {"question": r.question, "answer_points": r.answer_points,
+             "answer": r.answer, "score": r.score, "feedback": r.feedback}
+            for r in history.records
+        ]
+        sid = save_interview(user_id, "interview", questions, records, report)
         print(f"\n本次练习已保存（session #{sid}）")

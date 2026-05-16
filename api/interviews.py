@@ -13,7 +13,7 @@ from src.interview.engine import (
 from src.core.history import ConversationHistory, QAPair
 from src.core.llm_client import get_llm
 from src.rag.knowledge_base import retrieve
-from src.user.manager import load_skills
+from src.user.manager import load_skills, save_interview
 
 router = APIRouter()
 
@@ -75,7 +75,7 @@ def api_submit_answer(sid: int, body: AnswerBody):
     question = q_data["question"]
     reference = q_data.get("answer_points", "")
 
-    session["history"].add_question(question)
+    session["history"].add_question(question, reference)
     session["history"].set_answer(body.answer)
 
     next_idx = idx + 1
@@ -105,18 +105,36 @@ def api_submit_answer(sid: int, body: AnswerBody):
             yield f"data: {json.dumps({'score': score, 'next_question': next_question, 'next_answer_points': next_answer_points, 'done': False}, ensure_ascii=False)}\n\n"
         else:
             # 流式生成报告
+            report_parts = []
             for chunk in stream_generate_report(session["history"]):
+                report_parts.append(chunk)
                 yield f"data: {json.dumps({'report_chunk': chunk}, ensure_ascii=False)}\n\n"
 
+            full_report = "".join(report_parts)
+
+            # 保存到 JSON 文件
             try:
-                sid_db = session["history"].save_to_db(
+                records = [
+                    {
+                        "question": r.question,
+                        "answer_points": r.answer_points,
+                        "answer": r.answer,
+                        "score": r.score,
+                        "feedback": r.feedback,
+                    }
+                    for r in session["history"].records
+                ]
+                saved_id = save_interview(
                     session["user_id"],
                     "resume_scenario" if session.get("scenario_mode") else "interview",
+                    session["questions"],
+                    records,
+                    full_report,
                 )
             except Exception:
-                sid_db = None
+                saved_id = None
 
-            yield f"data: {json.dumps({'score': score, 'done': True, 'db_session_id': sid_db}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'score': score, 'done': True, 'session_id': saved_id}, ensure_ascii=False)}\n\n"
             del _sessions[sid]
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
