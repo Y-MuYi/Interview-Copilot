@@ -1,5 +1,6 @@
-"""Interview Copilot - 程序员面试智能陪练 CLI 入口。"""
+"""Interview Copilot - 入口。默认启动 Web 服务，--cli 进入 CLI 模式。"""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -7,7 +8,11 @@ from src.interview.engine import run_interview, score_answer, generate_report
 from src.io.importer import import_questions, merge_questions, rebuild_index
 from src.io.exporter import export_resume_report, export_scenario_questions, export_jd_match_report
 from src.resume.analyzer import extract_text_from_pdf, analyze_resume, extract_skills, analyze_jd_match
-from src.user.manager import get_or_create_user_id, save_skills, load_skills, save_resume, load_resume
+from src.user.manager import (
+    get_or_create_user_id, save_skills, load_skills,
+    save_resume, list_resumes, load_resume, get_resume_meta,
+    save_analyze_report,
+)
 from src.rag.knowledge_base import retrieve
 from src.core.llm_client import get_llm
 from src.core.history import ConversationHistory
@@ -18,7 +23,10 @@ from src.delivery.manager import (
 from src.db.models import DELIVERY_STATUSES
 
 
-def _parse_resume_pdf() -> tuple[Path, str] | None:
+def _run_web():
+    import uvicorn
+    from api.app import app
+    uvicorn.run(app, host="0.0.0.0", port=8000)
     """交互式解析简历 PDF，返回 (pdf_path, resume_text) 或 None。"""
     path = input("请输入简历 PDF 文件路径：").strip()
     if not path:
@@ -48,21 +56,33 @@ def _parse_resume_pdf() -> tuple[Path, str] | None:
     return pdf_path, resume_text
 
 
-def _get_or_upload_resume(user_id: str) -> tuple[str, str] | None:
-    """获取用户简历：优先加载已保存的，没有则提示上传。返回 (resume_text, pdf_name) 或 None。"""
-    resume_text = load_resume(user_id)
-    if resume_text:
-        print(f"已加载用户 {user_id} 的简历（{len(resume_text)} 字符）。")
-        return resume_text, ""
+def _get_or_upload_resume(user_id: str) -> tuple[str, str, str] | None:
+    """获取用户简历：列出已有简历供选择，没有则提示上传。返回 (resume_id, resume_text, pdf_name) 或 None。"""
+    resumes = list_resumes(user_id)
+    if resumes:
+        print(f"\n用户 {user_id} 已有 {len(resumes)} 份简历：")
+        for i, r in enumerate(resumes, 1):
+            print(f"  {i}. {r['pdf_name'] or r['resume_id']} ({r['text_length']} 字符)")
+        print(f"  {len(resumes) + 1}. 上传新简历")
+        print(f"  0. 取消")
+        choice = input("请选择：").strip()
+        if choice == "0" or not choice:
+            return None
+        if choice.isdigit():
+            idx = int(choice)
+            if 1 <= idx <= len(resumes):
+                r = resumes[idx - 1]
+                text = load_resume(user_id, r["resume_id"])
+                return r["resume_id"], text, r["pdf_name"]
 
-    print(f"用户 {user_id} 尚未上传简历，请先上传。")
+    print(f"请上传简历。")
     result = _parse_resume_pdf()
     if not result:
         return None
     pdf_path, resume_text = result
-    save_resume(user_id, resume_text, pdf_path.name)
+    resume_id = save_resume(user_id, resume_text, pdf_path.name)
     print(f"简历已保存。")
-    return resume_text, pdf_path.name
+    return resume_id, resume_text, pdf_path.name
 
 
 def _upload_resume():
@@ -72,21 +92,12 @@ def _upload_resume():
         print("已取消。")
         return
 
-    # 检查是否已有简历
-    existing = load_resume(user_id)
-    if existing:
-        print(f"用户 {user_id} 已有简历（{len(existing)} 字符）。")
-        confirm = input("是否覆盖？(y/N)：").strip().lower()
-        if confirm != "y":
-            print("已取消。")
-            return
-
     result = _parse_resume_pdf()
     if not result:
         return
     pdf_path, resume_text = result
-    save_resume(user_id, resume_text, pdf_path.name)
-    print(f"简历已保存到 data/users/{user_id}/resume.txt")
+    resume_id = save_resume(user_id, resume_text, pdf_path.name)
+    print(f"简历已保存（ID: {resume_id}）")
 
 
 def _resume_management():
@@ -139,20 +150,17 @@ def _import_questions():
 
 
 def _resume_review():
-    """简历点评流程：加载已保存简历 → 诊断报告 → 提取技能 → 可选导出。"""
-    # 1. 选择用户
+    """简历点评流程：选择简历 → 诊断报告 → 提取技能 → 可选导出。"""
     user_id = get_or_create_user_id()
     if not user_id:
         print("已取消。")
         return
 
-    # 2. 获取简历（优先加载已保存的）
     result = _get_or_upload_resume(user_id)
     if not result:
         return
-    resume_text, pdf_name = result
+    resume_id, resume_text, pdf_name = result
 
-    # 3. 简历诊断
     print("\n正在分析简历...")
     report = analyze_resume(resume_text)
     print("\n" + "=" * 50)
@@ -160,17 +168,17 @@ def _resume_review():
     print("=" * 50)
     print(report)
 
-    # 4. 提取技能并保存
+    save_analyze_report(user_id, resume_id, report)
+
     print("\n正在提取技能清单...")
     skills = extract_skills(resume_text)
     if skills:
         print(f"识别到技能: {', '.join(skills)}")
-        save_skills(user_id, skills)
-        print(f"技能清单已保存到 data/users/{user_id}/skills.json")
+        save_skills(user_id, resume_id, skills)
+        print(f"技能清单已保存。")
     else:
         print("未能提取到技能信息。")
 
-    # 5. 导出报告
     export = input("\n导出诊断报告为 Markdown？(Y/n)：").strip().lower()
     if export != "n":
         md_path = export_resume_report(user_id, report, skills, pdf_name)
@@ -178,18 +186,16 @@ def _resume_review():
 
 
 def _jd_match():
-    """岗位匹配分析：已保存简历 + JD 文本 → 匹配度 + 建议。"""
-    # 1. 选择用户
+    """岗位匹配分析：选择简历 + JD 文本 → 匹配度 + 建议。"""
     user_id = get_or_create_user_id()
     if not user_id:
         print("已取消。")
         return
 
-    # 2. 获取简历（优先加载已保存的）
     result = _get_or_upload_resume(user_id)
     if not result:
         return
-    resume_text, pdf_name = result
+    _resume_id, resume_text, pdf_name = result
 
     # 3. 输入 JD 文本（多行，空行结束）
     print("\n请输入岗位描述（JD），输入完毕后按回车发送：")
@@ -228,10 +234,16 @@ def _resume_question():
         print("已取消。")
         return
 
-    # 2. 加载技能清单
-    skills = load_skills(user_id)
+    # 2. 选择简历
+    result = _get_or_upload_resume(user_id)
+    if not result:
+        return
+    resume_id, _resume_text, _pdf_name = result
+
+    # 3. 加载技能清单
+    skills = load_skills(user_id, resume_id)
     if not skills:
-        print(f"用户 {user_id} 暂无技能清单，请先进行简历点评（菜单 2）。")
+        print(f"该简历暂无技能清单，请先进行简历诊断（菜单 2）。")
         return
 
     print(f"\n已加载技能清单: {', '.join(skills)}")
@@ -452,7 +464,7 @@ def _delivery_management():
             print("无效选择。")
 
 
-def main():
+def _run_cli():
     print("=== Interview Copilot ===")
     print("1. 开始面试（八股）")
     print("2. 简历管理")
@@ -487,4 +499,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Interview Copilot")
+    parser.add_argument("--cli", action="store_true", help="使用 CLI 模式（默认启动 Web）")
+    args = parser.parse_args()
+
+    if args.cli:
+        _run_cli()
+    else:
+        _run_web()
