@@ -56,6 +56,31 @@ def score_answer(question: str, answer: str, reference: str = "") -> tuple[float
     return score, feedback
 
 
+def stream_score_answer(question: str, answer: str, reference: str = ""):
+    """流式评分，yield 文本块。最后一个 chunk 额外附带 {"score": X}。"""
+    llm = get_llm(temperature=0.3)
+    prompt = SCORING_TEMPLATE.format(
+        question=question, answer=answer, reference=reference
+    )
+    full_text = ""
+    for chunk in llm.stream(prompt):
+        if chunk.content:
+            full_text += chunk.content
+            yield chunk.content
+
+    score = _parse_score(full_text)
+    yield {"score": score}
+
+
+def stream_generate_report(history: ConversationHistory):
+    """流式生成综合报告，逐 token yield 文本块。"""
+    llm = get_llm(temperature=0.3)
+    prompt = REPORT_TEMPLATE.format(qa_records=history.to_text())
+    for chunk in llm.stream(prompt):
+        if chunk.content:
+            yield chunk.content
+
+
 def generate_report(history: ConversationHistory) -> str:
     """生成综合面试报告。"""
     llm = get_llm(temperature=0.3)

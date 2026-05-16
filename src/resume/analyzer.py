@@ -54,6 +54,36 @@ def extract_skills(resume_text: str) -> list[str]:
         return []
 
 
+def stream_analyze_resume(resume_text: str):
+    """流式分析简历，逐 token yield 文本块。"""
+    llm = get_llm(temperature=0.3)
+    prompt = f"""请对以下简历进行诊断分析，输出结构化的点评报告。
+
+简历内容：
+{resume_text}
+
+请输出：
+1. 核心技能提取（列表）
+2. 项目经历亮点
+3. 优势分析
+4. 不足与改进建议
+5. 岗位匹配度评估
+6. 排版与格式建议（是否适合一页纸）
+"""
+    for chunk in llm.stream(prompt):
+        if chunk.content:
+            yield chunk.content
+
+
+def stream_analyze_jd_match(resume_text: str, jd_text: str):
+    """流式分析 JD 匹配度，逐 token yield 文本块。"""
+    llm = get_llm(temperature=0.3)
+    prompt = JD_MATCH_TEMPLATE.format(resume_text=resume_text, jd_text=jd_text)
+    for chunk in llm.stream(prompt):
+        if chunk.content:
+            yield chunk.content
+
+
 def analyze_jd_match(resume_text: str, jd_text: str) -> str:
     """分析简历与 JD 的匹配度，返回匹配报告。"""
     llm = get_llm(temperature=0.3)
