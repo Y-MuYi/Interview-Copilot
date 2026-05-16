@@ -7,7 +7,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from src.interview.engine import (
-    generate_question, score_answer, generate_report,
+    generate_question, generate_questions, score_answer, generate_report,
     stream_score_answer, stream_generate_report,
 )
 from src.core.history import ConversationHistory, QAPair
@@ -31,12 +31,7 @@ class StartBody(BaseModel):
 @router.post("/start")
 def api_start_interview(body: StartBody):
     global _next_sid
-    questions = []
-    for _ in range(body.num_questions):
-        q_text, q_points = generate_question(difficulty=body.difficulty)
-        if not q_text:
-            break
-        questions.append({"question": q_text, "answer_points": q_points})
+    questions = generate_questions(body.num_questions, difficulty=body.difficulty)
 
     sid = _next_sid
     _next_sid += 1

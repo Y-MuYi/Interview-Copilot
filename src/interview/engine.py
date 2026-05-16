@@ -25,6 +25,24 @@ def generate_question(role: str = "", difficulty: str = "medium") -> tuple[str, 
     return q["question"], q.get("answer_points", "")
 
 
+# random.sample() 无放回抽样，一次抽好 N 道题，天然不重复
+def generate_questions(n: int, difficulty: str = "medium") -> list[dict]:
+    """从题库无放回抽取 n 道题，返回 [{"question": ..., "answer_points": ...}, ...]。
+    题库不足时返回全部可用题目。"""
+    questions = load_questions()
+
+    if difficulty and difficulty != "all":
+        filtered = [q for q in questions if q.get("difficulty") == difficulty]
+        if filtered:
+            questions = filtered
+
+    if not questions:
+        return []
+
+    sampled = random.sample(questions, min(n, len(questions)))
+    return [{"question": q["question"], "answer_points": q.get("answer_points", "")} for q in sampled]
+
+
 def _parse_score(text: str) -> float:
     """从 LLM 输出中解析综合得分。"""
     match = re.search(r"综合得分[：:]\s*(\d+(?:\.\d+)?)", text)
@@ -93,11 +111,14 @@ def run_interview(num_questions: int = 5, role: str = "", difficulty: str = "med
     """运行完整面试流程。"""
     history = ConversationHistory()
 
-    for i in range(num_questions):
-        question, reference = generate_question(difficulty=difficulty)
-        if not question:
-            print("题库为空，请先导入题目。")
-            return
+    questions = generate_questions(num_questions, difficulty=difficulty)
+    if not questions:
+        print("题库为空，请先导入题目。")
+        return
+
+    for i, q in enumerate(questions):
+        question = q["question"]
+        reference = q.get("answer_points", "")
         history.add_question(question)
 
         print(f"\n{'='*50}")

@@ -64,7 +64,7 @@ function handleFileChange(file) {
         <el-table-column prop="question" label="题目" show-overflow-tooltip />
         <el-table-column prop="tags" label="标签" width="200">
           <template #default="{ row }">
-            <el-tag v-for="t in (row.tags || [])" :key="t" size="small" style="margin: 2px">{{ t }}</el-tag>
+            <el-tag v-for="t in (typeof row.tags === 'string' ? row.tags.split(',') : row.tags || [])" :key="t" size="small" style="margin: 2px">{{ t }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="difficulty" label="难度" width="80" />
